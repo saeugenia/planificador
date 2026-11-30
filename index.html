@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planificación Anual — Currículum Nacional Chile</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            sage: {
+              50: '#F4F9F4',
+              100: '#E5F2E6',
+              200: '#CBE4CC',
+              300: '#A8D1AA',
+              400: '#85BE87',
+              500: '#68A56A',
+              600: '#4F8751',
+              700: '#3F6D42',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      font-family: 'Inter', sans-serif;
+      background-color: #FFFFFF;
+      color: #2D3748;
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+
+    /* Micro-etiquetas superiores */
+    .field-label {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #64748B;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Inputs minimalistas */
+    .clean-input {
+      width: 100%;
+      border: 1px solid #E2E8F0;
+      border-radius: 0.75rem;
+      padding: 0.42rem 0.65rem;
+      font-size: 0.8rem;
+      color: #1E293B;
+      background-color: #FFFFFF;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .clean-input:focus {
+      outline: none;
+      border-color: #85BE87;
+      box-shadow: 0 0 0 3px rgba(133, 190, 135, 0.18);
+    }
+
+    /* Textareas autoexpandibles compactas dentro de la tabla */
+    .cell-textarea {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 2px 3px;
+      font-size: 0.68rem;
+      line-height: 1.25;
+      color: #334155;
+      resize: none;
+      overflow: hidden;
+      word-break: break-word;
+      min-height: 24px;
+      transition: all 0.15s ease;
+    }
+    .cell-textarea:hover {
+      border-color: #E2E8F0;
+      background-color: #F8FAFC;
+    }
+    .cell-textarea:focus {
+      outline: none;
+      border-color: #85BE87;
+      background-color: #FFFFFF;
+    }
+
+    /* Celdas de la Carta Gantt sin desplazamiento horizontal */
+    .gantt-cell {
+      height: 36px;
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.12s ease;
+    }
+    .gantt-cell:hover {
+      opacity: 0.82;
+    }
+    .gantt-cell.is-selected {
+      outline: 2px solid #334155;
+      outline-offset: -2px;
+    }
+
+    /* Código de colores pastel unificado y plano (sin letras E ni V) */
+    .state-class {
+      background-color: #85BE87 !important;
+    }
+    .state-eval {
+      background-color: #E5AF7E !important;
+    }
+    .state-vacation {
+      background-color: #DF8B8B !important;
+    }
+
+    /* Scrollbar sutil en banco OA */
+    .soft-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .soft-scroll::-webkit-scrollbar-track {
+      background: #F8FAFC;
+    }
+    .soft-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+
+    /* =========================================================
+       ESTILOS DE EXPORTACIÓN A PDF (ORIENTACIÓN HORIZONTAL)
+       ========================================================= */
+    @page {
+      size: landscape;
+      margin: 6mm;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: #FFFFFF !important;
+        font-size: 8.5px !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .main-workspace {
+        margin-left: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+
+      .unit-block {
+        break-inside: avoid-page;
+        margin-bottom: 10px !important;
+        border: 1px solid #CBD5E1 !important;
+        box-shadow: none !important;
+      }
+
+      table {
+        width: 100% !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+      }
+
+      th, td {
+        font-size: 7.5px !important;
+        padding: 2px 3px !important;
+      }
+
+      input, select, textarea {
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+      }
+
+      .gantt-cell {
+        height: 20px !important;
+      }
+      .gantt-cell.is-selected {
+        outline: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- =========================================================
+       BARRA LATERAL EN VERDE SALVIA
+       ========================================================= -->
+  <aside class="no-print w-full lg:w-60 lg:fixed lg:inset-y-0 lg:left-0 bg-sage-400 text-white flex flex-col justify-between p-5 z-30 shrink-0">
+    <!-- Identidad superior -->
+    <div class="space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-white text-sage-500 flex items-center justify-center font-bold text-sm tracking-tight shadow-xs shrink-0">
+          PA
+        </div>
+        <div>
+          <div class="text-xs font-bold tracking-[0.14em] uppercase">Planificador</div>
+          <div class="text-[11px] text-white/85 font-normal">Currículum Nacional</div>
+        </div>
+      </div>
+
+      <!-- Resumen rápido de cobertura -->
+      <div class="hidden lg:block bg-white/15 rounded-2xl p-3.5 space-y-2 backdrop-blur-xs">
+        <div class="text-[10px] font-semibold uppercase tracking-wider text-white/80">Resumen Anual</div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-white/90">Unidades</span>
+          <span id="statUnits" class="font-bold">1</span>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-white/90">OA Totales</span>
+          <span id="statOas" class="font-bold">0</span>
+        </div>
+        <div class="flex items-center justify-between text-[11px] pl-2 border-l border-white/30">
+          <span class="text-white/85">Basales</span>
+          <span id="statBasal" class="font-semibold">0</span>
+        </div>
+        <div class="flex items-center justify-between text-[11px] pl-2 border-l border-white/30">
+          <span class="text-white/85">Complementarios</span>
+          <span id="statComp" class="font-semibold">0</span>
+        </div>
+        <div class="flex items-center justify-between text-xs pt-1 border-t border-white/20">
+          <span class="text-white/90">Semanas activas</span>
+          <span id="statWeeks" class="font-bold">0</span>
+        </div>
+      </div>
+
+      <!-- Acciones principales -->
+      <div class="flex flex-wrap lg:flex-col gap-2">
+        <button onclick="exportToPdf()" class="w-full py-2.5 px-4 rounded-full bg-white text-sage-600 hover:bg-sage-50 font-semibold text-xs sm:text-sm shadow-xs transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          Exportar PDF
+        </button>
+
+        <button onclick="openModal('jsonModal')" class="w-full py-2 px-4 rounded-full bg-white/15 hover:bg-white/25 text-white font-medium text-xs transition text-center">
+          Respaldo JSON
+        </button>
+
+        <button onclick="openModal('oaImportModal')" class="w-full py-2 px-4 rounded-full bg-white/15 hover:bg-white/25 text-white font-medium text-xs transition text-center">
+          + Importar OA
+        </button>
+
+        <button onclick="openModal('clearModal')" class="w-full py-2 px-4 rounded-full bg-transparent hover:bg-white/15 text-white/85 hover:text-white font-medium text-xs transition text-center">
+          Limpiar todo
+        </button>
+      </div>
+    </div>
+
+    <!-- Pie de barra lateral -->
+    <div class="hidden lg:block pt-4 border-t border-white/25">
+      <p class="text-[11px] font-medium tracking-wide text-white/95">
+        Creado por: Matías Poblete
+      </p>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       ESPACIO DE TRABAJO PRINCIPAL
+       ========================================================= -->
+  <div class="main-workspace flex-1 lg:ml-60 min-w-0">
+    <main class="max-w-full mx-auto px-2 sm:px-4 lg:px-5 py-4 space-y-4">
+
+      <!-- 1. ENCABEZADO COMPACTO EN UNA FILA -->
+      <section class="bg-white rounded-2xl border border-slate-100 p-3.5 shadow-2xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <h1 class="text-base sm:text-lg font-bold text-slate-800 tracking-tight">Planificación Anual</h1>
+          <span class="lg:hidden text-[11px] text-slate-400">Creado por: Matías Poblete</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-12 gap-2.5">
+          <div class="lg:col-span-1">
+            <label class="field-label">Año</label>
+            <input id="metaYear" type="text" placeholder="2026" oninput="updateMeta('year', this.value)" class="clean-input" />
+          </div>
+
+          <div class="lg:col-span-3">
+            <label class="field-label">Establecimiento</label>
+            <input id="metaSchool" type="text" placeholder="Nombre del colegio o liceo" oninput="updateMeta('school', this.value)" class="clean-input" />
+          </div>
+
+          <div class="lg:col-span-2">
+            <label class="field-label">Profesor(a)</label>
+            <input id="metaTeacher" type="text" placeholder="Nombre docente" oninput="updateMeta('teacher', this.value)" class="clean-input" />
+          </div>
+
+          <div class="lg:col-span-3">
+            <label class="field-label">Asignatura</label>
+            <select id="metaSubject" onchange="handleSubjectOrGradeChange('subject', this.value)" class="clean-input bg-white">
+              <option value="">Seleccionar asignatura...</option>
+              <option value="Lenguaje y Comunicación / Lengua y Literatura">Lenguaje / Lengua y Literatura</option>
+              <option value="Matemática">Matemática</option>
+              <option value="Historia, Geografía y Ciencias Sociales">Historia, Geografía y Cs. Sociales</option>
+              <option value="Ciencias Naturales">Ciencias Naturales</option>
+              <option value="Inglés">Inglés</option>
+              <option value="Música">Música</option>
+              <option value="Artes Visuales">Artes Visuales</option>
+              <option value="Educación Física y Salud">Educación Física y Salud</option>
+              <option value="Tecnología">Tecnología</option>
+              <option value="Orientación">Orientación</option>
+              <option value="Filosofía">Filosofía</option>
+              <option value="Educación Ciudadana">Educación Ciudadana</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <label class="field-label">Curso</label>
+            <select id="metaGrade" onchange="handleSubjectOrGradeChange('grade', this.value)" class="clean-input bg-white">
+              <option value="">Seleccionar curso...</option>
+              <option value="1° Básico">1° Básico</option>
+              <option value="2° Básico">2° Básico</option>
+              <option value="3° Básico">3° Básico</option>
+              <option value="4° Básico">4° Básico</option>
+              <option value="5° Básico">5° Básico</option>
+              <option value="6° Básico">6° Básico</option>
+              <option value="7° Básico">7° Básico</option>
+              <option value="8° Básico">8° Básico</option>
+              <option value="1° Medio">1° Medio</option>
+              <option value="2° Medio">2° Medio</option>
+              <option value="3° Medio">3° Medio</option>
+              <option value="4° Medio">4° Medio</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-1">
+            <label class="field-label">Hrs/Sem</label>
+            <input id="metaHours" type="text" placeholder="2 hrs" oninput="updateMeta('hours', this.value)" class="clean-input" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. BANCO COMPACTO DE OA SEPARADOS POR EJES CURRICULARES -->
+      <section id="oaBankSection" class="no-print rounded-2xl border border-sage-200/80 bg-sage-50/45 p-3.5 transition-all">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sage-400"></span>
+            <h2 class="text-xs sm:text-sm font-semibold text-slate-800">Objetivos de Aprendizaje por Eje</h2>
+            <span id="oaBankSubtitle" class="text-xs text-slate-500">Selecciona asignatura y curso para desplegar los OA organizados por eje</span>
+            <a href="https://www.curriculumnacional.cl/portal/Educacion-General/" target="_blank" rel="noopener noreferrer"
+              class="text-[11px] font-medium text-sage-600 hover:text-sage-700 underline decoration-sage-300">
+              curriculumnacional.cl ↗
+            </a>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="oaEjeFilter" onchange="renderOaBank()" class="hidden rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-700 focus:outline-none focus:border-sage-400 max-w-[200px]">
+              <option value="">Todos los ejes</option>
+            </select>
+
+            <input id="oaSearchInput" type="text" placeholder="Buscar OA o palabra..." oninput="renderOaBank()"
+              class="hidden rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-700 focus:outline-none focus:border-sage-400 w-36 sm:w-44" />
+
+            <button id="toggleBankBtn" onclick="toggleOaList()" class="hidden px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 transition">
+              Ocultar
+            </button>
+          </div>
+        </div>
+
+        <!-- Lista compacta agrupada por Eje -->
+        <div id="oaBankList" class="hidden mt-3 max-h-56 overflow-y-auto soft-scroll pr-1 space-y-3"></div>
+      </section>
+
+      <!-- 3. CRONOGRAMA ANUAL SIN DESPLAZAMIENTO HORIZONTAL -->
+      <section class="space-y-3">
+        <!-- Barra fija minimalista de vista y leyenda -->
+        <div class="sticky top-0 z-20 bg-white/95 backdrop-blur-xs py-2 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="no-print inline-flex items-center p-0.5 rounded-full bg-slate-100">
+            <button id="viewAll" onclick="setViewMode('all')" class="px-3 py-1 rounded-full text-xs font-medium transition">Año Completo</button>
+            <button id="viewS1" onclick="setViewMode('s1')" title="Marzo a Junio" class="px-3 py-1 rounded-full text-xs font-medium transition">1° Semestre (Mar–Jun)</button>
+            <button id="viewS2" onclick="setViewMode('s2')" title="Julio a Diciembre" class="px-3 py-1 rounded-full text-xs font-medium transition">2° Semestre (Jul–Dic)</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+            <span class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Colores:</span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full state-class inline-block"></span> Clase
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full state-eval inline-block"></span> Evaluación
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full state-vacation inline-block"></span> Vacaciones
+            </span>
+            <span class="no-print hidden xl:inline text-[11px] text-slate-400">(clic para alternar · tecla Borrar para limpiar)</span>
+            <span class="hidden sm:inline-flex items-center gap-1.5 pl-2 border-l border-slate-200">
+              <span class="px-2 py-0.5 rounded-full bg-sage-500 text-white text-[10px] font-semibold">Basal</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-300 text-[10px] font-semibold">Complementario</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Contenedor dinámico de Unidades -->
+        <div id="unitsContainer" class="space-y-4"></div>
+
+        <!-- Botón minimalista para expandir con nuevas unidades -->
+        <div class="no-print pt-1 flex justify-center">
+          <button onclick="addUnit()" class="px-5 py-2 rounded-full bg-sage-400 hover:bg-sage-500 text-white text-xs sm:text-sm font-medium shadow-xs transition inline-flex items-center gap-1.5">
+            <span>+</span> Agregar Unidad
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================
+       MODAL: AVISO AL CAMBIAR ASIGNATURA O CURSO
+       ========================================================= -->
+  <div id="changeContextModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/30 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-slate-100 shadow-xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-full bg-sage-100 text-sage-600 flex items-center justify-center shrink-0 font-bold text-sm">
+          !
+        </div>
+        <div class="space-y-1">
+          <h3 class="text-base font-bold text-slate-800">Antes de cambiar de curso o asignatura</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Recuerda descargar en PDF tu planificación actual antes de cambiar de curso o asignatura, ya que el calendario se limpiará para el nuevo nivel.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row justify-end gap-2 pt-2">
+        <button onclick="cancelSubjectGradeChange()" class="px-4 py-2 rounded-full border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 transition">
+          Cancelar
+        </button>
+        <button onclick="confirmSubjectGradeChange(false)" class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+          Limpiar y cambiar
+        </button>
+        <button onclick="confirmSubjectGradeChange(true)" class="px-4 py-2 rounded-full bg-sage-400 hover:bg-sage-500 text-white text-xs font-semibold transition">
+          Descargar PDF ahora
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: RESPALDO JSON DE LA PLANIFICACIÓN
+       ========================================================= -->
+  <div id="jsonModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/25 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-slate-100 shadow-xl w-full max-w-xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-800">Respaldo de Planificación (JSON)</h3>
+        <button onclick="closeModal('jsonModal')" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 flex items-center justify-center">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">Descarga tu planificación como archivo editable o restaura una copia guardada previamente.</p>
+
+      <div class="flex flex-wrap gap-2">
+        <button onclick="downloadPlanJson()" class="px-4 py-2 rounded-full bg-sage-400 hover:bg-sage-500 text-white text-xs font-semibold transition">
+          Descargar archivo .json
+        </button>
+        <label class="cursor-pointer px-4 py-2 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-600 transition">
+          Cargar archivo .json
+          <input type="file" accept=".json" class="hidden" onchange="handlePlanJsonUpload(event)" />
+        </label>
+      </div>
+
+      <textarea id="jsonPreviewArea" rows="7" class="w-full rounded-2xl border border-slate-200 p-3 font-mono text-[11px] text-slate-600 focus:outline-none focus:border-sage-400"></textarea>
+
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('jsonModal')" class="px-4 py-2 rounded-full border border-slate-200 text-xs font-medium text-slate-600">Cerrar</button>
+        <button onclick="applyPlanJson()" class="px-5 py-2 rounded-full bg-sage-500 hover:bg-sage-600 text-white text-xs font-semibold">Aplicar JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: IMPORTAR OAs POR EJE (JSON)
+       ========================================================= -->
+  <div id="oaImportModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/25 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-slate-100 shadow-xl w-full max-w-xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-800">Importar OAs por Asignatura y Eje</h3>
+        <button onclick="closeModal('oaImportModal')" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 flex items-center justify-center">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 leading-relaxed">
+        Puedes cargar un arreglo JSON con objetivos adicionales de cualquier asignatura, nivel y eje del Currículum Nacional. Se guardarán en tu navegador.
+      </p>
+
+      <div class="flex flex-wrap gap-2">
+        <button onclick="downloadOaTemplate()" class="px-4 py-2 rounded-full border border-sage-200 bg-sage-50 text-sage-700 text-xs font-semibold hover:bg-sage-100 transition">
+          Descargar plantilla .json
+        </button>
+        <label class="cursor-pointer px-4 py-2 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-600 transition">
+          Subir archivo .json
+          <input type="file" accept=".json" class="hidden" onchange="handleOaFileUpload(event)" />
+        </label>
+      </div>
+
+      <textarea id="oaImportTextarea" rows="7" placeholder='[
+  {
+    "asignatura": "Música",
+    "eje": "Interpretar y crear",
+    "ciclos": ["8° Básico"],
+    "codigo": "OA 03",
+    "tipo": "Basal",
+    "descripcion": "Cantar y tocar repertorio diverso...",
+    "habilidades": "Cantar, tocar",
+    "contenidos": "Interpretación vocal e instrumental",
+    "actitudes": "Respeto, colaboración",
+    "indicadores": "Aporta musicalmente a su curso."
+  }
+]' class="w-full rounded-2xl border border-slate-200 p-3 font-mono text-[11px] text-slate-600 focus:outline-none focus:border-sage-400"></textarea>
+
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('oaImportModal')" class="px-4 py-2 rounded-full border border-slate-200 text-xs font-medium text-slate-600">Cancelar</button>
+        <button onclick="importCustomOas()" class="px-5 py-2 rounded-full bg-sage-400 hover:bg-sage-500 text-white text-xs font-semibold">Guardar OAs</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: CONFIRMACIÓN LIMPIAR PLANIFICACIÓN
+       ========================================================= -->
+  <div id="clearModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/25 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-slate-100 shadow-xl w-full max-w-sm p-6 space-y-4">
+      <h3 class="text-base font-bold text-slate-800">¿Reiniciar planificación?</h3>
+      <p class="text-xs text-slate-500 leading-relaxed">
+        Se borrarán los datos ingresados y todas las filas del cronograma, dejando el planificador limpio.
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('clearModal')" class="px-4 py-2 rounded-full border border-slate-200 text-xs font-medium text-slate-600">Cancelar</button>
+        <button onclick="confirmClearAll()" class="px-5 py-2 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold">Sí, limpiar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIÓN SUTIL -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-full bg-slate-800 text-white text-xs font-medium shadow-lg"></div>
+
+  <!-- =========================================================
+       BASE DE DATOS DE OA POR ASIGNATURA Y EJE + LÓGICA
+       ========================================================= -->
+  <script>
+    // Código de color único y consistente para todas las Unidades
+    const UNIFIED_UNIT_STYLE = {
+      accent: '#85BE87',
+      soft: '#F4F9F4',
+      text: '#3F6D42'
+    };
+
+    // 1° Semestre: Marzo a Junio (4 meses = 16 semanas)
+    // 2° Semestre: Julio a Diciembre (6 meses = 24 semanas)
+    const MONTHS = [
+      { label: 'MAR', sem: 1 },
+      { label: 'ABR', sem: 1 },
+      { label: 'MAY', sem: 1 },
+      { label: 'JUN', sem: 1 },
+      { label: 'JUL', sem: 2 },
+      { label: 'AGO', sem: 2 },
+      { label: 'SEP', sem: 2 },
+      { label: 'OCT', sem: 2 },
+      { label: 'NOV', sem: 2 },
+      { label: 'DIC', sem: 2 }
+    ];
+
+    const STORAGE_KEY = 'planificador_sage_chile_v4';
+    const CUSTOM_OAS_KEY = 'planificador_custom_oas_v4';
+
+    const ALL_GRADES = [
+      '1° Básico', '2° Básico', '3° Básico', '4° Básico',
+      '5° Básico', '6° Básico', '7° Básico', '8° Básico',
+      '1° Medio', '2° Medio', '3° Medio', '4° Medio'
+    ];
+    const BASICA_1_6 = ['1° Básico', '2° Básico', '3° Básico', '4° Básico', '5° Básico', '6° Básico'];
+    const BASICA_7_8_MED = ['7° Básico', '8° Básico', '1° Medio', '2° Medio'];
+    const MEDIA_3_4 = ['3° Medio', '4° Medio'];
+
+    // Base de Datos Precargada de Objetivos de Aprendizaje separados por Asignatura, Eje Curricular y Nivel
+    const BUILTIN_OAS = [
+      // ===================== MÚSICA =====================
+      {
+        asignatura: 'Música',
+        eje: 'Escuchar y apreciar',
+        ciclos: BASICA_1_6,
+        codigo: 'OA 01',
+        tipo: 'Basal',
+        descripcion: 'Escuchar cualidades del sonido (altura, timbre, intensidad, duración) y elementos del lenguaje musical (pulsos, acentos, patrones, secciones), y representarlos de distintas formas.',
+        habilidades: 'Escuchar, discriminar auditivamente, representar',
+        contenidos: 'Cualidades del sonido, pulso, acento y patrones rítmicos',
+        actitudes: 'Disposición a escuchar, curiosidad sonora, respeto',
+        indicadores: 'Identifica cualidades del sonido y patrones básicos en audiciones breves.'
+      },
+      {
+        asignatura: 'Música',
+        eje: 'Escuchar y apreciar',
+        ciclos: BASICA_1_6,
+        codigo: 'OA 02',
+        tipo: 'Basal',
+        descripcion: 'Expresar sensaciones, emociones e ideas que les sugieren el sonido y la música escuchada, usando diversos medios expresivos (verbal, corporal, musical, visual).',
+        habilidades: 'Expresar, relacionar, comunicar',
+        contenidos: 'Expresión corporal, visual y verbal a partir de la música',
+        actitudes: 'Apertura, respeto por las expresiones de otros',
+        indicadores: 'Manifiesta emociones e ideas sugeridas por obras escuchadas.'
+      },
+      {
+        asignatura: 'Música',
+        eje: 'Escuchar y apreciar',
+        ciclos: BASICA_1_6,
+        codigo: 'OA 03',
+        tipo: 'Complementario',
+        descripcion: 'Escuchar música en forma abundante de diversos contextos y culturas, poniendo énfasis en la tradición escrita (docta), tradición oral (folclor) y popular.',
+        habilidades: 'Audición activa, reconocer estilos y procedencias',
+        contenidos: 'Música de tradición oral, escrita y popular de Chile y el mundo',
+        actitudes: 'Valoración del patrimonio musical y diversidad cultural',
+        indicadores: 'Reconoce ejemplos de música tradicional, popular y docta.'
+      },
+      {
+        asignatura: 'Música',
+        eje: 'Interpretar y crear',
+        ciclos: BASICA_1_6,
+        codigo: 'OA 04',
+        tipo: 'Basal',
+        descripcion: 'Cantar al unísono y a más voces y tocar instrumentos de percusión, melódicos y/o armónicos, cuidando la expresividad y precisión rítmica.',
+        habilidades: 'Cantar, tocar instrumentos, coordinar en grupo',
+        contenidos: 'Interpretación vocal e instrumental, pulso, ritmo y melodía',
+        actitudes: 'Colaboración, perseverancia, respeto en el trabajo grupal',
+        indicadores: 'Canta y toca repertorio manteniendo el pulso y la afinación.'
+      },
+      {
+        asignatura: 'Música',
+        eje: 'Interpretar y crear',
+        ciclos: BASICA_1_6,
+        codigo: 'OA 05',
+        tipo: 'Complementario',
+        descripcion: 'Improvisar y crear ideas musicales con diversos medios sonoros con un propósito dado, utilizando las cualidades del sonido y elementos del lenguaje musical.',
+        habilidades: 'Improvisar, crear, explorar sonoridades',
+        contenidos: 'Creación sonora, acompañamientos rítmicos y melódicos',
+        actitudes: 'Iniciativa creativa, disposición a experimentar',
+        indicadores: 'Propone ideas rítmicas o sonoras originales en actividades grupales.'
+      },
+      {
+        asignatura: 'Música',
+        eje: 'Interpretar y crear',
+        ciclos: BASICA_1_6,
+        codigo: 'OA 06',
+        tipo: 'Complementario',
+        descripcion: 'Presentar su trabajo musical al curso y la comunidad, en forma individual y grupal, con compromiso y responsabilidad.',
+        habilidades: 'Interpretar en público, evaluar desempeño',
+        contenidos: 'Muestra musical, puesta en escena y ensayo',
+        actitudes: 'Responsabilidad, confianza, respeto como intérprete y público',
+        indicadores: 'Participa activamente en presentaciones musicales del curso.'
+      },
+      {
+        asignatura: 'Música',
+        eje: 'Reflexionar y relacionar',
+        ciclos: BASICA_1_6,
+        codigo: 'OA 07',
+        tipo: 'Basal',
+        descripcion: 'Explicar la relación entre las obras interpretadas y/o escuchadas, con elementos del contexto en que surgen y su función en la sociedad.',
+        habilidades: 'Reflexionar, contextualizar, relacionar',
+        contenidos: 'Contexto cultural y función social de la música',
+        actitudes: 'Curiosidad, valoración de la identidad cultural',
+        indicadores: 'Relaciona canciones y obras escuchadas con su contexto cultural.'
+      },
+      {
+        asignatura: 'Música',
+        eje: 'Reflexionar y relacionar',
+        ciclos: BASICA_1_6,
+        codigo: 'OA 08',
+        tipo: 'Complementario',
+        descripcion: 'Reflexionar sobre sus fortalezas y las áreas en que pueden mejorar en su audición, interpretación y creación musical.',
+        habilidades: 'Autoevaluar, reflexionar',
+        contenidos: 'Autoanálisis del proceso musical individual y colectivo',
+        actitudes: 'Honestidad, autocrítica constructiva, superación',
+        indicadores: 'Identifica logros y aspectos por mejorar en su práctica musical.'
+      },
+      // Música 7° Básico a 2° Medio
+      {
+        asignatura: 'Música',
+        eje: 'Escuchar y apreciar',
+        ciclos: BASICA_7_8_MED,
+        codigo: 'OA 01',
+        tipo: 'Basal',
+        descripcion: 'Reconocer sentimientos, sensaciones e ideas al escuchar manifestaciones y obras musicales de Chile y el mundo, presentes en la tradición oral, escrita y popular, manifestándolos a través de medios verbales, visuales, sonoros y corporales.',
+        habilidades: 'Reconocer, analizar auditivamente, expresar',
+        contenidos: 'Música de Chile y el mundo, tradiciones musicales oral, escrita y popular',
+        actitudes: 'Respeto, escucha activa, apertura estética',
+        indicadores: 'Expresa sensaciones e ideas ante la música escuchada y reconoce diversidad de estilos.'
+      },
+      {
+        asignatura: 'Música',
+        eje: 'Escuchar y apreciar',
+        ciclos: BASICA_7_8_MED,
+        codigo: 'OA 02',
+        tipo: 'Complementario',
+        descripcion: 'Identificar conscientemente los elementos del lenguaje musical y los procedimientos compositivos evidentes en la música escuchada, interpretada y creada.',
+        habilidades: 'Identificar, analizar estructuras musicales',
+        contenidos: 'Forma musical, textura, timbre, dinámica, ritmo y armonía',
+        actitudes: 'Rigor en la escucha, atención y análisis',
+        indicadores: 'Distingue secciones, instrumentos y rasgos rítmico-melódicos en obras.'
+      },
+      {
+        asignatura: 'Música',
+        eje: 'Interpretar y crear',
+        ciclos: BASICA_7_8_MED,
+        codigo: 'OA 03',
+        tipo: 'Basal',
+        descripcion: 'Cantar y tocar repertorio diverso, desarrollando habilidades tales como precisión rítmica y melódica, expresividad, conciencia de fraseo y dinámica, entre otros, fortaleciendo el interés por el hacer musical individual y grupal.',
+        habilidades: 'Cantar, tocar, frasear, coordinar en ensamble',
+        contenidos: 'Interpretación vocal e instrumental, precisión rítmica y melódica',
+        actitudes: 'Respeto, colaboración, coordinación y perseverancia',
+        indicadores: 'Interpreta repertorio con precisión rítmica y melódica aportando al grupo.'
+      },
+      {
+        asignatura: 'Música',
+        eje: 'Interpretar y crear',
+        ciclos: BASICA_7_8_MED,
+        codigo: 'OA 04',
+        tipo: 'Basal',
+        descripcion: 'Interpretar a una y más voces repertorio diverso, incorporando como apoyo el uso de medios de registro y transmisión.',
+        habilidades: 'Interpretar polifónicamente, registrar audio/video',
+        contenidos: 'Interpretación a voces, medios de registro visual y sonoro',
+        actitudes: 'Colaboración, coordinación, afinación y compromiso',
+        indicadores: 'Coordina sus apariciones en el ensamble y utiliza registros como apoyo.'
+      },
+      {
+        asignatura: 'Música',
+        eje: 'Interpretar y crear',
+        ciclos: BASICA_7_8_MED,
+        codigo: 'OA 05',
+        tipo: 'Complementario',
+        descripcion: 'Improvisar y crear música dando énfasis a ambientaciones sonoras libres, acompañamientos rítmicos, melódicos y/o armónicos simples.',
+        habilidades: 'Improvisar, crear, arreglar',
+        contenidos: 'Composición musical, ambientaciones sonoras y acompañamientos',
+        actitudes: 'Iniciativa creativa, respeto por aportes de pares',
+        indicadores: 'Plantea ideas para la creación grupal y construye acompañamientos simples.'
+      },
+      {
+        asignatura: 'Música',
+        eje: 'Reflexionar y relacionar',
+        ciclos: BASICA_7_8_MED,
+        codigo: 'OA 06',
+        tipo: 'Basal',
+        descripcion: 'Reconocer fortalezas y áreas de crecimiento personal en la audición, interpretación, creación y reflexión.',
+        habilidades: 'Reconocer, autoevaluar, proyectar metas',
+        contenidos: 'Reflexión, autoanálisis, autocrítica y metas musicales',
+        actitudes: 'Compromiso, iniciativa, honestidad',
+        indicadores: 'Reconoce sus fortalezas y desafíos y plantea metas de mejora.'
+      },
+      {
+        asignatura: 'Música',
+        eje: 'Reflexionar y relacionar',
+        ciclos: BASICA_7_8_MED,
+        codigo: 'OA 07',
+        tipo: 'Basal',
+        descripcion: 'Reconocer el rol de la música en la sociedad, considerando sus propias experiencias musicales, contextos en que surge y las personas que la cultivan.',
+        habilidades: 'Reconocer, contextualizar, analizar críticamente',
+        contenidos: 'Contexto histórico y social de la música en Chile y el mundo',
+        actitudes: 'Respeto, curiosidad cultural, valoración de cultores',
+        indicadores: 'Explica el rol de la música en distintos contextos sociales y culturales.'
+      },
+      // Música 3° y 4° Medio
+      {
+        asignatura: 'Música',
+        eje: 'Escuchar y apreciar',
+        ciclos: MEDIA_3_4,
+        codigo: 'OA 01',
+        tipo: 'Basal',
+        descripcion: 'Analizar estéticamente obras musicales de diversos estilos y contextos, fundamentando juicios críticos sobre sus recursos expresivos y significados culturales.',
+        habilidades: 'Analizar estéticamente, argumentar, evaluar',
+        contenidos: 'Estética musical, lenguaje sonoro y recepción crítica',
+        actitudes: 'Pensamiento crítico, apertura y respeto cultural',
+        indicadores: 'Argumenta apreciaciones musicales integrando criterios técnicos y contextuales.'
+      },
+      {
+        asignatura: 'Música',
+        eje: 'Interpretar y crear',
+        ciclos: MEDIA_3_4,
+        codigo: 'OA 02',
+        tipo: 'Basal',
+        descripcion: 'Crear e interpretar proyectos musicales colaborativos que integren recursos vocales, instrumentales o tecnológicos con intención expresiva definida.',
+        habilidades: 'Crear, interpretar, producir musicalmente',
+        contenidos: 'Proyectos musicales, arreglos y producción sonora',
+        actitudes: 'Colaboración, autonomía, rigor creativo',
+        indicadores: 'Desarrolla e interpreta proyectos musicales coherentes con su propósito.'
+      },
+      {
+        asignatura: 'Música',
+        eje: 'Reflexionar y relacionar',
+        ciclos: MEDIA_3_4,
+        codigo: 'OA 03',
+        tipo: 'Complementario',
+        descripcion: 'Evaluar el impacto de la música y los medios de difusión contemporáneos en la construcción de identidades individuales y colectivas.',
+        habilidades: 'Evaluar, investigar, relacionar',
+        contenidos: 'Industria musical, medios digitales e identidad cultural',
+        actitudes: 'Reflexión crítica, responsabilidad ciudadana',
+        indicadores: 'Analiza el rol de la música en fenómenos culturales contemporáneos.'
+      },
+
+      // ===================== LENGUAJE / LENGUA Y LITERATURA =====================
+      {
+        asignatura: 'Lenguaje y Comunicación / Lengua y Literatura',
+        eje: 'Lectura',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 03',
+        tipo: 'Basal',
+        descripcion: 'Analizar las narraciones leídas para enriquecer su comprensión, considerando conflictos, personajes, narrador, tiempo, espacio y relación con el contexto.',
+        habilidades: 'Analizar, interpretar, inferir',
+        contenidos: 'Género narrativo, conflicto, personajes, narrador y contexto',
+        actitudes: 'Interés por la lectura, empatía y reflexión',
+        indicadores: 'Explica el conflicto central y fundamenta la evolución de los personajes.'
+      },
+      {
+        asignatura: 'Lenguaje y Comunicación / Lengua y Literatura',
+        eje: 'Lectura',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 08',
+        tipo: 'Basal',
+        descripcion: 'Formular una interpretación de los textos literarios leídos o vistos, que sea coherente con su análisis, considerando su experiencia personal y conocimientos.',
+        habilidades: 'Interpretar, fundamentar con evidencias textuales',
+        contenidos: 'Interpretación literaria, intertextualidad y visión de mundo',
+        actitudes: 'Disposición a dialogar sobre diversas interpretaciones',
+        indicadores: 'Sustenta una interpretación coherente citando marcas del texto.'
+      },
+      {
+        asignatura: 'Lenguaje y Comunicación / Lengua y Literatura',
+        eje: 'Lectura',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 10',
+        tipo: 'Basal',
+        descripcion: 'Analizar y evaluar textos de los medios de comunicación, como noticias, reportajes, cartas al director, textos publicitarios o de las redes sociales.',
+        habilidades: 'Evaluar críticamente, distinguir hechos de opiniones',
+        contenidos: 'Medios de comunicación, propósitos explícitos e implícitos, sesgos',
+        actitudes: 'Pensamiento crítico frente a la información',
+        indicadores: 'Identifica propósitos persuasivos, estereotipos y calidad de argumentos.'
+      },
+      {
+        asignatura: 'Lenguaje y Comunicación / Lengua y Literatura',
+        eje: 'Escritura',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 14',
+        tipo: 'Basal',
+        descripcion: 'Escribir, con el propósito de persuadir, textos breves de diversos géneros (por ejemplo, cartas al director, editoriales, críticas literarias, ensayos).',
+        habilidades: 'Planificar, redactar, argumentar, revisar',
+        contenidos: 'Texto argumentativo, tesis, argumentos, conectores y cohesión',
+        actitudes: 'Rigor en la escritura, respeto en el debate',
+        indicadores: 'Formula una postura clara y la respalda con argumentos pertinentes.'
+      },
+      {
+        asignatura: 'Lenguaje y Comunicación / Lengua y Literatura',
+        eje: 'Comunicación oral',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 21',
+        tipo: 'Complementario',
+        descripcion: 'Dialogar constructivamente para debatir o explorar ideas, manteniendo el foco, demostrando comprensión de lo dicho por el interlocutor y fundamentando su postura.',
+        habilidades: 'Argumentar oralmente, escuchar activamente, dialogar',
+        contenidos: 'Debate, mesa redonda, recursos verbales y no verbales',
+        actitudes: 'Respeto por turnos de habla y diversidad de opiniones',
+        indicadores: 'Participa en discusiones aportando ideas fundamentadas y respetuosas.'
+      },
+
+      // ===================== MATEMÁTICA =====================
+      {
+        asignatura: 'Matemática',
+        eje: 'Números y Operaciones',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 01',
+        tipo: 'Basal',
+        descripcion: 'Comprender y aplicar operaciones con conjuntos numéricos pertinentes al nivel, representándolas de manera concreta, pictórica y simbólica en la resolución de problemas.',
+        habilidades: 'Resolver problemas, representar, modelar',
+        contenidos: 'Operatoria numérica, propiedades y aplicaciones cotidianas',
+        actitudes: 'Perseverancia, rigor y orden en el trabajo matemático',
+        indicadores: 'Resuelve problemas aplicando procedimientos numéricos con precisión.'
+      },
+      {
+        asignatura: 'Matemática',
+        eje: 'Patrones y Álgebra',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 08',
+        tipo: 'Basal',
+        descripcion: 'Modelar situaciones de la vida diaria y de otras asignaturas mediante expresiones algebraicas, ecuaciones, inecuaciones o funciones según el nivel.',
+        habilidades: 'Modelar, representar, argumentar y comunicar',
+        contenidos: 'Lenguaje algebraico, ecuaciones, proporcionalidad y funciones',
+        actitudes: 'Curiosidad, búsqueda de regularidades y rigor',
+        indicadores: 'Traduce problemas del lenguaje natural al algebraico y los resuelve.'
+      },
+      {
+        asignatura: 'Matemática',
+        eje: 'Geometría',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 12',
+        tipo: 'Basal',
+        descripcion: 'Describir, construir y analizar figuras 2D y cuerpos 3D, aplicando propiedades geométricas, transformaciones isométricas o teoremas métricos del nivel.',
+        habilidades: 'Visualizar, construir, demostrar propiedades',
+        contenidos: 'Figuras geométricas, perímetro, área, volumen y transformaciones',
+        actitudes: 'Precisión en el uso de instrumentos y representaciones',
+        indicadores: 'Calcula medidas geométricas y justifica procedimientos.'
+      },
+      {
+        asignatura: 'Matemática',
+        eje: 'Datos y Probabilidades',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 15',
+        tipo: 'Complementario',
+        descripcion: 'Organizar, representar e interpretar datos mediante tablas y gráficos adecuados, calculando medidas de tendencia central, dispersión o probabilidades.',
+        habilidades: 'Interpretar información estadística, comunicar conclusiones',
+        contenidos: 'Tablas de frecuencia, gráficos, medidas estadigráficas y azar',
+        actitudes: 'Actitud crítica frente a información estadística',
+        indicadores: 'Construye gráficos pertinentes y extrae conclusiones válidas de los datos.'
+      },
+
+      // ===================== HISTORIA, GEOGRAFÍA Y CS. SOCIALES =====================
+      {
+        asignatura: 'Historia, Geografía y Ciencias Sociales',
+        eje: 'Historia',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 02',
+        tipo: 'Basal',
+        descripcion: 'Analizar procesos históricos clave de Chile, América y el mundo, identificando multicausalidad, elementos de continuidad y cambio y diversas perspectivas historiográficas.',
+        habilidades: 'Pensamiento temporal, análisis de fuentes históricas',
+        contenidos: 'Procesos históricos, causas, consecuencias y fuentes primarias',
+        actitudes: 'Valoración del patrimonio histórico y pensamiento crítico',
+        indicadores: 'Explica causas y consecuencias de procesos históricos apoyándose en fuentes.'
+      },
+      {
+        asignatura: 'Historia, Geografía y Ciencias Sociales',
+        eje: 'Geografía',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 10',
+        tipo: 'Basal',
+        descripcion: 'Analizar la relación entre el ser humano y el medio geográfico, considerando características del territorio, recursos naturales, riesgos socio-naturales y desarrollo sustentable.',
+        habilidades: 'Pensamiento espacial, lectura de cartografía',
+        contenidos: 'Territorio, regiones, recursos naturales y sustentabilidad',
+        actitudes: 'Cuidado del medioambiente y responsabilidad territorial',
+        indicadores: 'Interpreta mapas y explica interacciones entre sociedad y territorio.'
+      },
+      {
+        asignatura: 'Historia, Geografía y Ciencias Sociales',
+        eje: 'Formación Ciudadana',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 15',
+        tipo: 'Basal',
+        descripcion: 'Reconocer los principios de la democracia, los derechos humanos y la participación ciudadana como pilares de la convivencia y el bien común.',
+        habilidades: 'Participar, deliberar, evaluar problemas ciudadanos',
+        contenidos: 'Democracia, derechos y deberes, institucionalidad y participación',
+        actitudes: 'Respeto por los derechos humanos y pluralismo',
+        indicadores: 'Propone acciones de participación ciudadana fundamentadas en derechos.'
+      },
+
+      // ===================== CIENCIAS NATURALES =====================
+      {
+        asignatura: 'Ciencias Naturales',
+        eje: 'Ciencias de la Vida',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 02',
+        tipo: 'Basal',
+        descripcion: 'Explicar la organización y funcionamiento de los seres vivos, sistemas del cuerpo humano o ecosistemas, integrando evidencias científicas y modelos.',
+        habilidades: 'Observar, modelar, analizar evidencias',
+        contenidos: 'Sistemas biológicos, célula, salud y dinámica de ecosistemas',
+        actitudes: 'Cuidado de la salud y respeto por los seres vivos',
+        indicadores: 'Describe estructuras biológicas y explica su función en el organismo o ecosistema.'
+      },
+      {
+        asignatura: 'Ciencias Naturales',
+        eje: 'Ciencias Físicas y Químicas',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 09',
+        tipo: 'Basal',
+        descripcion: 'Investigar experimentalmente las propiedades y transformaciones de la materia y la energía, aplicando leyes físicas y químicas del nivel.',
+        habilidades: 'Formular hipótesis, experimentar, registrar datos',
+        contenidos: 'Materia, cambios físicos y químicos, fuerzas y energía',
+        actitudes: 'Rigor científico, seguridad en el laboratorio y curiosidad',
+        indicadores: 'Realiza experiencias controladas y comunica resultados con lenguaje científico.'
+      },
+      {
+        asignatura: 'Ciencias Naturales',
+        eje: 'Ciencias de la Tierra y el Universo',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 14',
+        tipo: 'Complementario',
+        descripcion: 'Analizar fenómenos terrestres, climáticos o astronómicos, relacionándolos con la dinámica del planeta y el impacto de la actividad humana.',
+        habilidades: 'Investigar, analizar modelos terrestres',
+        contenidos: 'Capas de la Tierra, clima, sistema solar y sustentabilidad',
+        actitudes: 'Conciencia ambiental y valoración del conocimiento científico',
+        indicadores: 'Explica fenómenos naturales y propone medidas de cuidado ambiental.'
+      },
+
+      // ===================== INGLÉS =====================
+      {
+        asignatura: 'Inglés',
+        eje: 'Comprensión auditiva',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 01',
+        tipo: 'Basal',
+        descripcion: 'Demostrar comprensión de ideas generales e información explícita en textos orales adaptados y auténticos simples en inglés.',
+        habilidades: 'Listening comprehension, identificar vocabulario clave',
+        contenidos: 'Vocabulario temático, expresiones cotidianas y pronunciación',
+        actitudes: 'Disposición a escuchar y apertura intercultural',
+        indicadores: 'Identifica tema central e información específica en audios breves.'
+      },
+      {
+        asignatura: 'Inglés',
+        eje: 'Comprensión de lectura',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 05',
+        tipo: 'Basal',
+        descripcion: 'Leer y demostrar comprensión de textos adaptados y auténticos simples, identificando ideas principales, secuencias y vocabulario contextual.',
+        habilidades: 'Skimming, scanning, inferencia por contexto',
+        contenidos: 'Textos descriptivos, narrativos e informativos en inglés',
+        actitudes: 'Interés por leer en lengua extranjera',
+        indicadores: 'Responde preguntas de comprensión global y específica sobre textos leídos.'
+      },
+      {
+        asignatura: 'Inglés',
+        eje: 'Expresión oral',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 09',
+        tipo: 'Complementario',
+        descripcion: 'Expresarse oralmente mediante diálogos y presentaciones breves en inglés, utilizando estructuras gramaticales y vocabulario del nivel.',
+        habilidades: 'Speaking, interacción comunicativa, pronunciación',
+        contenidos: 'Funciones comunicativas, preguntas y respuestas guiadas',
+        actitudes: 'Confianza al comunicarse sin temor al error',
+        indicadores: 'Participa en intercambios orales breves con pronunciación inteligible.'
+      },
+      {
+        asignatura: 'Inglés',
+        eje: 'Expresión escrita',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 13',
+        tipo: 'Basal',
+        descripcion: 'Escribir textos breves y coherentes en inglés (mensajes, correos, descripciones o narraciones) siguiendo el proceso de escritura.',
+        habilidades: 'Writing, organizar ideas, revisar ortografía',
+        contenidos: 'Estructuras gramaticales, conectores básicos y vocabulario',
+        actitudes: 'Dedicación y revisión del trabajo escrito',
+        indicadores: 'Redacta textos breves comprensibles aplicando estructuras del nivel.'
+      },
+
+      // ===================== ARTES VISUALES =====================
+      {
+        asignatura: 'Artes Visuales',
+        eje: 'Expresar y crear visualmente',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 01',
+        tipo: 'Basal',
+        descripcion: 'Crear trabajos visuales basados en la apreciación y el análisis de manifestaciones estéticas, desarrollando proyectos con diversos lenguajes y materialidades.',
+        habilidades: 'Crear, experimentar con técnicas y materiales',
+        contenidos: 'Lenguaje visual, color, forma, composición y técnicas mixtas',
+        actitudes: 'Creatividad, perseverancia y valoración del trabajo propio',
+        indicadores: 'Desarrolla propuestas visuales originales aplicando elementos del lenguaje visual.'
+      },
+      {
+        asignatura: 'Artes Visuales',
+        eje: 'Apreciar y responder frente al arte',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 04',
+        tipo: 'Complementario',
+        descripcion: 'Analizar e interpretar obras de arte y diseño de diversas épocas y culturas, fundamentando juicios estéticos personales.',
+        habilidades: 'Observar, analizar, interpretar visualmente',
+        contenidos: 'Patrimonio artístico chileno, latinoamericano y universal',
+        actitudes: 'Respeto por diversas expresiones artísticas',
+        indicadores: 'Describe elementos visuales y expresa interpretaciones fundamentadas de obras.'
+      },
+
+      // ===================== EDUCACIÓN FÍSICA Y SALUD =====================
+      {
+        asignatura: 'Educación Física y Salud',
+        eje: 'Habilidades motrices',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 01',
+        tipo: 'Basal',
+        descripcion: 'Aplicar y combinar habilidades motrices específicas de locomoción, manipulación y estabilidad en deportes individuales, colectivos y actividades expresivas.',
+        habilidades: 'Coordinar movimientos, ejecutar fundamentos deportivos',
+        contenidos: 'Habilidades motrices específicas, táctica básica y juego colectivo',
+        actitudes: 'Superación personal, perseverancia y trabajo en equipo',
+        indicadores: 'Ejecuta habilidades motrices combinadas en situaciones de juego.'
+      },
+      {
+        asignatura: 'Educación Física y Salud',
+        eje: 'Vida activa y saludable',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 06',
+        tipo: 'Basal',
+        descripcion: 'Ejecutar actividades físicas de intensidad moderada a vigorosa que desarrollen la condición física, practicando hábitos de vida activa, higiene y alimentación saludable.',
+        habilidades: 'Autorregular esfuerzo físico, practicar hábitos saludables',
+        contenidos: 'Resistencia cardiovascular, fuerza, flexibilidad e hidratación',
+        actitudes: 'Autocuidado y valoración de la actividad física regular',
+        indicadores: 'Participa activamente en ejercicios de condición física regulando su esfuerzo.'
+      },
+      {
+        asignatura: 'Educación Física y Salud',
+        eje: 'Seguridad, juego limpio y liderazgo',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 09',
+        tipo: 'Complementario',
+        descripcion: 'Practicar actividades físicas y deportivas demostrando comportamientos seguros, respeto por las reglas, juego limpio y liderazgo colaborativo.',
+        habilidades: 'Respetar normas, colaborar, prevenir riesgos',
+        contenidos: 'Fair play, calentamiento, seguridad e inclusión',
+        actitudes: 'Respeto por compañeros, inclusión y juego limpio',
+        indicadores: 'Respeta reglas y promueve un ambiente seguro e inclusivo en clase.'
+      },
+
+      // ===================== TECNOLOGÍA =====================
+      {
+        asignatura: 'Tecnología',
+        eje: 'Diseñar, hacer y probar',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 01',
+        tipo: 'Basal',
+        descripcion: 'Identificar oportunidades o necesidades personales, grupales o locales que impliquen la creación de un producto o servicio tecnológico, planificando y evaluando su solución.',
+        habilidades: 'Diseñar, planificar, construir, evaluar prototipos',
+        contenidos: 'Proceso tecnológico, diseño, materiales, herramientas y sustentabilidad',
+        actitudes: 'Creatividad, trabajo colaborativo y uso responsable de recursos',
+        indicadores: 'Diseña y elabora un objeto o solución tecnológica evaluando su funcionalidad.'
+      },
+      {
+        asignatura: 'Tecnología',
+        eje: 'Tecnologías de la información y la comunicación',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 05',
+        tipo: 'Complementario',
+        descripcion: 'Usar software y herramientas digitales para organizar, procesar y comunicar información de manera efectiva, segura y ética.',
+        habilidades: 'Buscar, procesar, comunicar información digital',
+        contenidos: 'Herramientas digitales, ciudadanía digital y seguridad en línea',
+        actitudes: 'Responsabilidad ética y autocuidado digital',
+        indicadores: 'Utiliza herramientas digitales para presentar proyectos respetando normas de seguridad.'
+      },
+
+      // ===================== ORIENTACIÓN =====================
+      {
+        asignatura: 'Orientación',
+        eje: 'Crecimiento personal',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 01',
+        tipo: 'Basal',
+        descripcion: 'Construir un sentido positivo de sí mismo, reconociendo fortalezas, intereses, emociones y proyectos de vida para su desarrollo integral.',
+        habilidades: 'Autoconocimiento, autorregulación emocional',
+        contenidos: 'Identidad, autoestima, gestión emocional y proyecto de vida',
+        actitudes: 'Autocuidado, honestidad y valoración personal',
+        indicadores: 'Identifica sus fortalezas personales y estrategias para regular emociones.'
+      },
+      {
+        asignatura: 'Orientación',
+        eje: 'Relaciones interpersonales',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 05',
+        tipo: 'Basal',
+        descripcion: 'Promover relaciones interpersonales basadas en el respeto, la empatía, el buen trato y la resolución pacífica de conflictos en la comunidad escolar.',
+        habilidades: 'Empatía, comunicación asertiva, mediación',
+        contenidos: 'Convivencia escolar, prevención de violencia y diálogo',
+        actitudes: 'Respeto, solidaridad e inclusión',
+        indicadores: 'Aplica estrategias de diálogo y respeto en la resolución de conflictos.'
+      },
+      {
+        asignatura: 'Orientación',
+        eje: 'Participación y pertenencia',
+        ciclos: ALL_GRADES,
+        codigo: 'OA 08',
+        tipo: 'Complementario',
+        descripcion: 'Participar activa y organizadamente en su curso y establecimiento, asumiendo responsabilidades en iniciativas de bien común.',
+        habilidades: 'Organizar, colaborar, liderar',
+        contenidos: 'Consejo de curso, participación estudiantil y compromiso comunitario',
+        actitudes: 'Responsabilidad y sentido de pertenencia',
+        indicadores: 'Colabora activamente en acuerdos y proyectos colectivos del curso.'
+      },
+
+      // ===================== FILOSOFÍA =====================
+      {
+        asignatura: 'Filosofía',
+        eje: 'Filosofar',
+        ciclos: MEDIA_3_4,
+        codigo: 'OA 01',
+        tipo: 'Basal',
+        descripcion: 'Describir las características del quehacer filosófico, considerando el problema de su origen y sentido, e identificando algunas de sus grandes preguntas y temas.',
+        habilidades: 'Formular preguntas filosóficas, analizar conceptos',
+        contenidos: 'Origen de la filosofía, asombro, duda y preguntas fundamentales',
+        actitudes: 'Asombro intelectual, rigor argumentativo y apertura al diálogo',
+        indicadores: 'Distingue preguntas filosóficas de preguntas empíricas o cotidianas.'
+      },
+      {
+        asignatura: 'Filosofía',
+        eje: 'El conocimiento',
+        ciclos: MEDIA_3_4,
+        codigo: 'OA 03',
+        tipo: 'Basal',
+        descripcion: 'Formular preguntas filosóficas referidas al conocimiento, la verdad, la ciencia y la realidad, contrastando diversas posturas epistemológicas.',
+        habilidades: 'Argumentar, contrastar teorías epistemológicas',
+        contenidos: 'Epistemología, criterios de verdad, razón y experiencia',
+        actitudes: 'Pensamiento crítico y honestidad intelectual',
+        indicadores: 'Compara distintas concepciones sobre el conocimiento y la verdad.'
+      },
+      {
+        asignatura: 'Filosofía',
+        eje: 'La ética y la política',
+        ciclos: MEDIA_3_4,
+        codigo: 'OA 05',
+        tipo: 'Complementario',
+        descripcion: 'Evaluar dilemas éticos y problemas políticos contemporáneos desde diversas tradiciones filosóficas, fundamentando posturas personales.',
+        habilidades: 'Deliberar éticamente, evaluar argumentos morales',
+        contenidos: 'Ética, libertad, justicia y responsabilidad moral',
+        actitudes: 'Respeto por la dignidad humana y diálogo racional',
+        indicadores: 'Analiza dilemas éticos aplicando principios filosóficos fundamentados.'
+      },
+
+      // ===================== EDUCACIÓN CIUDADANA =====================
+      {
+        asignatura: 'Educación Ciudadana',
+        eje: 'Ciudadanía y democracia',
+        ciclos: MEDIA_3_4,
+        codigo: 'OA 01',
+        tipo: 'Basal',
+        descripcion: 'Identificar los fundamentos, atributos y dimensiones de la democracia y la ciudadanía, considerando las libertades fundamentales de las personas como un principio de estas.',
+        habilidades: 'Analizar instituciones democráticas, argumentar',
+        contenidos: 'Estado de derecho, democracia, participación y representación',
+        actitudes: 'Compromiso democrático y respeto por el pluralismo',
+        indicadores: 'Explica los pilares del sistema democrático y los mecanismos de participación.'
+      },
+      {
+        asignatura: 'Educación Ciudadana',
+        eje: 'Derechos humanos y justicia social',
+        ciclos: MEDIA_3_4,
+        codigo: 'OA 06',
+        tipo: 'Basal',
+        descripcion: 'Evaluar oportunidades y riesgos de los medios de comunicación masiva y del uso de las nuevas tecnologías de la información en el marco de una sociedad democrática.',
+        habilidades: 'Evaluar críticamente fuentes, investigar problemáticas sociales',
+        contenidos: 'Derechos humanos, espacio público digital y responsabilidad ciudadana',
+        actitudes: 'Respeto por los derechos humanos y pensamiento crítico',
+        indicadores: 'Evalúa el impacto de los medios digitales en la deliberación democrática.'
+      }
+    ];
+
+    // Estado de la aplicación
+    let state = {
+      meta: {
+        year: '',
+        school: '',
+        teacher: '',
+        subject: '',
+        grade: '',
+        hours: ''
+      },
+      viewMode: 'all', // 'all' | 's1' | 's2'
+      bankCollapsed: false,
+      globalVacations: Array(40).fill(false),
+      units: [
+        createUnit(1, 'Unidad 1', 0)
+      ]
+    };
+
+    let customOas = [];
+    let pendingContextChange = null;
+    let selectedCell = null; // { unitId, rowId, weekIdx }
+    let selectedWeekCol = null;
+
+    function createUnit(number, title, styleIndex) {
+      return {
+        id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title: title || `Unidad ${number}`,
+        styleIndex: styleIndex || 0,
+        rows: []
+      };
+    }
+
+    function createRow(overrides = {}) {
+      const weeks = Array.isArray(overrides.weeks) && overrides.weeks.length === 40
+        ? [...overrides.weeks]
+        : state.globalVacations.map(isVac => (isVac ? 3 : 0));
+
+      return {
+        id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        eje: overrides.eje || '',
+        code: overrides.code || '',
+        type: overrides.type || 'Basal',
+        description: overrides.description || '',
+        skills: overrides.skills || '',
+        contents: overrides.contents || '',
+        attitudes: overrides.attitudes || '',
+        indicators: overrides.indicators || '',
+        weeks
+      };
+    }
+
+    // =========================================================
+    // PERSISTENCIA LOCAL
+    // =========================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.meta && Array.isArray(parsed.units) && parsed.units.length > 0) {
+            state = {
+              meta: {
+                year: parsed.meta.year || '',
+                school: parsed.meta.school || '',
+                teacher: parsed.meta.teacher || '',
+                subject: parsed.meta.subject || '',
+                grade: parsed.meta.grade || '',
+                hours: parsed.meta.hours || ''
+              },
+              viewMode: parsed.viewMode || 'all',
+              bankCollapsed: Boolean(parsed.bankCollapsed),
+              globalVacations: Array.isArray(parsed.globalVacations) && parsed.globalVacations.length === 40
+                ? parsed.globalVacations
+                : Array(40).fill(false),
+              units: parsed.units
+            };
+          }
+        }
+      } catch (err) {
+        console.warn('No se pudo leer el estado guardado:', err);
+      }
+
+      try {
+        const rawCustom = localStorage.getItem(CUSTOM_OAS_KEY);
+        if (rawCustom) {
+          const parsedCustom = JSON.parse(rawCustom);
+          if (Array.isArray(parsedCustom)) {
+            customOas = parsedCustom;
+          }
+        }
+      } catch (err) {
+        customOas = [];
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('No se pudo guardar el estado:', err);
+      }
+    }
+
+    function saveCustomOas() {
+      try {
+        localStorage.setItem(CUSTOM_OAS_KEY, JSON.stringify(customOas));
+      } catch (err) {
+        console.warn('No se pudieron guardar los OAs personalizados:', err);
+      }
+    }
+
+    // =========================================================
+    // ENCABEZADO Y CAMBIO INTELIGENTE DE ASIGNATURA / CURSO
+    // =========================================================
+    function syncInputs() {
+      document.getElementById('metaYear').value = state.meta.year || '';
+      document.getElementById('metaSchool').value = state.meta.school || '';
+      document.getElementById('metaTeacher').value = state.meta.teacher || '';
+      document.getElementById('metaSubject').value = state.meta.subject || '';
+      document.getElementById('metaGrade').value = state.meta.grade || '';
+      document.getElementById('metaHours').value = state.meta.hours || '';
+    }
+
+    function updateMeta(field, value) {
+      state.meta[field] = value;
+      saveState();
+    }
+
+    function hasPlannerContent() {
+      const hasAnyRow = state.units.some(u => Array.isArray(u.rows) && u.rows.length > 0);
+      const hasMultipleUnits = state.units.length > 1;
+      const hasEditedTitle = state.units[0] && state.units[0].title.trim() !== '' && state.units[0].title.trim() !== 'Unidad 1';
+      const hasVacations = state.globalVacations.some(Boolean);
+      return hasAnyRow || hasMultipleUnits || hasEditedTitle || hasVacations;
+    }
+
+    function handleSubjectOrGradeChange(field, newValue) {
+      const prevValue = state.meta[field] || '';
+      if (newValue === prevValue) return;
+
+      if (prevValue && hasPlannerContent()) {
+        pendingContextChange = { field, prevValue, newValue };
+        openModal('changeContextModal');
+        return;
+      }
+
+      applySubjectOrGradeChange(field, newValue, false);
+    }
+
+    function cancelSubjectGradeChange() {
+      if (pendingContextChange) {
+        const elId = pendingContextChange.field === 'subject' ? 'metaSubject' : 'metaGrade';
+        const el = document.getElementById(elId);
+        if (el) el.value = pendingContextChange.prevValue;
+        pendingContextChange = null;
+      }
+      closeModal('changeContextModal');
+    }
+
+    function confirmSubjectGradeChange(downloadPdfFirst) {
+      if (!pendingContextChange) {
+        closeModal('changeContextModal');
+        return;
+      }
+
+      const { field, newValue } = pendingContextChange;
+      if (downloadPdfFirst) {
+        exportToPdf();
+      }
+
+      closeModal('changeContextModal');
+      applySubjectOrGradeChange(field, newValue, true);
+    }
+
+    function applySubjectOrGradeChange(field, newValue, notifyClean) {
+      state.meta[field] = newValue;
+      state.globalVacations = Array(40).fill(false);
+      state.units = [createUnit(1, 'Unidad 1', 0)];
+      pendingContextChange = null;
+      selectedCell = null;
+      selectedWeekCol = null;
+
+      const ejeFilter = document.getElementById('oaEjeFilter');
+      if (ejeFilter) ejeFilter.value = '';
+
+      syncInputs();
+      saveState();
+      renderOaBank();
+      renderUnits();
+
+      if (notifyClean) {
+        showToast('Calendario reiniciado para la nueva selección');
+      }
+    }
+
+    function exportToPdf() {
+      const originalTitle = document.title;
+      const gradePart = (state.meta.grade || 'Curso').trim();
+      const subjectPart = (state.meta.subject || 'Asignatura').trim();
+      const yearPart = (state.meta.year || '2026').trim();
+
+      document.title = `${gradePart} - ${subjectPart} - Planificación Anual - ${yearPart}`;
+      window.print();
+      setTimeout(() => {
+        document.title = originalTitle;
+      }, 600);
+    }
+
+    // =========================================================
+    // BANCO DE OA POR ASIGNATURA, CURSO Y EJES CURRICULARES
+    // =========================================================
+    function getAvailableOas() {
+      const subject = state.meta.subject;
+      const grade = state.meta.grade;
+      if (!subject || !grade) return [];
+
+      const combined = [...customOas, ...BUILTIN_OAS];
+      return combined.filter(item => {
+        const matchSubject = item.asignatura === subject;
+        const matchGrade = Array.isArray(item.ciclos)
+          ? item.ciclos.includes(grade)
+          : item.curso === grade;
+        return matchSubject && matchGrade;
+      });
+    }
+
+    function toggleOaList() {
+      state.bankCollapsed = !state.bankCollapsed;
+      saveState();
+      renderOaBank();
+    }
+
+    function renderOaBank() {
+      const subtitle = document.getElementById('oaBankSubtitle');
+      const ejeSelect = document.getElementById('oaEjeFilter');
+      const searchInput = document.getElementById('oaSearchInput');
+      const toggleBtn = document.getElementById('toggleBankBtn');
+      const listEl = document.getElementById('oaBankList');
+
+      const subject = state.meta.subject;
+      const grade = state.meta.grade;
+
+      if (!subject || !grade) {
+        subtitle.textContent = 'Selecciona asignatura y curso para desplegar los OA organizados por eje';
+        ejeSelect.classList.add('hidden');
+        searchInput.classList.add('hidden');
+        toggleBtn.classList.add('hidden');
+        listEl.classList.add('hidden');
+        return;
+      }
+
+      const available = getAvailableOas();
+      const ejes = [...new Set(available.map(o => o.eje || 'General'))];
+      const currentEje = ejeSelect.value;
+
+      ejeSelect.innerHTML = `<option value="">Todos los ejes (${ejes.length})</option>` +
+        ejes.map(eje => `<option value="${escapeHtml(eje)}">${escapeHtml(eje)}</option>`).join('');
+
+      if (currentEje && ejes.includes(currentEje)) {
+        ejeSelect.value = currentEje;
+      }
+
+      ejeSelect.classList.remove('hidden');
+      searchInput.classList.remove('hidden');
+      toggleBtn.classList.remove('hidden');
+      toggleBtn.textContent = state.bankCollapsed ? 'Mostrar' : 'Ocultar';
+
+      subtitle.textContent = `${subject} · ${grade} (${available.length} OA disponibles)`;
+
+      if (state.bankCollapsed) {
+        listEl.classList.add('hidden');
+        return;
+      }
+
+      listEl.classList.remove('hidden');
+
+      const selectedEje = ejeSelect.value;
+      const query = (searchInput.value || '').trim().toLowerCase();
+
+      const filtered = available.filter(item => {
+        const matchEje = !selectedEje || (item.eje || 'General') === selectedEje;
+        const matchQuery = !query ||
+          (item.codigo || '').toLowerCase().includes(query) ||
+          (item.descripcion || '').toLowerCase().includes(query) ||
+          (item.contenidos || '').toLowerCase().includes(query);
+        return matchEje && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-xs text-slate-500 bg-white rounded-xl border border-slate-200 p-4 text-center">
+            No se encontraron Objetivos de Aprendizaje con ese filtro. Puedes usar <strong>"+ Importar OA"</strong> en la barra lateral para cargar objetivos adicionales.
+          </div>
+        `;
+        return;
+      }
+
+      // Agrupar por Eje Curricular
+      const grouped = {};
+      filtered.forEach(oa => {
+        const ejeKey = oa.eje || 'General';
+        if (!grouped[ejeKey]) grouped[ejeKey] = [];
+        grouped[ejeKey].push(oa);
+      });
+
+      const allPool = [...customOas, ...BUILTIN_OAS];
+
+      listEl.innerHTML = Object.entries(grouped).map(([ejeName, items]) => {
+        const cardsHtml = items.map(oa => {
+          const globalIdx = allPool.indexOf(oa);
+          const isBasal = (oa.tipo || 'Basal') === 'Basal';
+          const borderAccent = isBasal ? 'border-l-4 border-l-sage-400' : 'border-l-4 border-l-slate-300';
+          const badgeClass = isBasal
+            ? 'bg-sage-500 text-white'
+            : 'bg-slate-100 text-slate-600 border border-slate-300';
+
+          const unitButtons = state.units.map((u, idx) => `
+            <button onclick="addOaToUnit(${globalIdx}, '${u.id}')"
+              class="px-2.5 py-1 rounded-full bg-sage-50 hover:bg-sage-400 text-sage-700 hover:text-white border border-sage-200 text-[11px] font-semibold transition">
+              + U${idx + 1}
+            </button>
+          `).join('');
+
+          return `
+            <div class="bg-white rounded-xl border border-slate-200 ${borderAccent} p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-2xs">
+              <div class="space-y-1 flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs font-bold text-slate-800">${escapeHtml(oa.codigo)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeClass}">${escapeHtml(oa.tipo || 'Basal')}</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-snug">${escapeHtml(oa.descripcion)}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                ${unitButtons}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2 px-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-sage-700">Eje: ${escapeHtml(ejeName)}</span>
+              <span class="h-px flex-1 bg-sage-200/70"></span>
+            </div>
+            <div class="space-y-1.5">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addOaToUnit(poolIndex, unitId) {
+      const allPool = [...customOas, ...BUILTIN_OAS];
+      const oa = allPool[poolIndex];
+      const unit = state.units.find(u => u.id === unitId);
+      if (!oa || !unit) return;
+
+      unit.rows.push(createRow({
+        eje: oa.eje || '',
+        code: oa.codigo || '',
+        type: oa.tipo || 'Basal',
+        description: oa.descripcion || '',
+        skills: oa.habilidades || '',
+        contents: oa.contenidos || '',
+        attitudes: oa.actitudes || '',
+        indicators: oa.indicadores || ''
+      }));
+
+      saveState();
+      renderUnits();
+      showToast(`${oa.codigo} agregado a ${unit.title}`);
+    }
+
+    // =========================================================
+    // VISTA SEMESTRAL Y RENDERIZADO DE UNIDADES + CRONOGRAMA
+    // =========================================================
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      updateViewButtons();
+      saveState();
+      renderUnits();
+    }
+
+    function updateViewButtons() {
+      const modes = ['all', 's1', 's2'];
+      const ids = { all: 'viewAll', s1: 'viewS1', s2: 'viewS2' };
+      modes.forEach(m => {
+        const btn = document.getElementById(ids[m]);
+        if (!btn) return;
+        if (state.viewMode === m) {
+          btn.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-white text-sage-700 shadow-2xs transition';
+        } else {
+          btn.className = 'px-3 py-1 rounded-full text-xs font-medium text-slate-500 hover:text-slate-800 transition';
+        }
+      });
+    }
+
+    function getVisibleMonths() {
+      if (state.viewMode === 's1') return [0, 1, 2, 3]; // MAR - JUN
+      if (state.viewMode === 's2') return [4, 5, 6, 7, 8, 9]; // JUL - DIC
+      return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    }
+
+    function renderUnits() {
+      const container = document.getElementById('unitsContainer');
+      const visibleMonths = getVisibleMonths();
+      container.innerHTML = '';
+
+      state.units.forEach((unit, uIdx) => {
+        const block = document.createElement('div');
+        block.className = 'unit-block bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden';
+
+        // Cabecera unificada de la Unidad
+        const header = document.createElement('div');
+        header.style.backgroundColor = UNIFIED_UNIT_STYLE.soft;
+        header.className = 'px-3.5 py-2.5 border-b border-sage-200/80 flex flex-wrap items-center justify-between gap-2';
+
+        header.innerHTML = `
+          <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+            <span class="px-2.5 py-0.5 rounded-full bg-sage-400 text-white text-[11px] font-bold tracking-wide">U${uIdx + 1}</span>
+            <input type="text" value="${escapeHtml(unit.title)}"
+              onchange="updateUnitTitle('${unit.id}', this.value)"
+              placeholder="Nombre de la unidad..."
+              class="bg-transparent font-bold text-xs sm:text-sm text-slate-800 w-full focus:outline-none focus:bg-white rounded-lg px-2 py-0.5" />
+          </div>
+          <div class="no-print flex items-center gap-1.5">
+            <button onclick="addEmptyRow('${unit.id}')" class="px-3 py-1 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium transition">
+              + OA vacío
+            </button>
+            <button onclick="scrollToOaBank()" class="px-3 py-1 rounded-full bg-sage-400 hover:bg-sage-500 text-white text-xs font-semibold transition">
+              Desde Banco
+            </button>
+            ${state.units.length > 1 ? `
+              <button onclick="deleteUnit('${unit.id}')" title="Eliminar Unidad" class="w-7 h-7 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-500 flex items-center justify-center text-xs transition">
+                ✕
+              </button>
+            ` : ''}
+          </div>
+        `;
+        block.appendChild(header);
+
+        // Tabla de ancho fijo 100% sin scroll horizontal
+        const table = document.createElement('table');
+        table.className = 'w-full table-fixed border-collapse text-left';
+
+        let monthHeaders = '';
+        let weekHeaders = '';
+
+        visibleMonths.forEach(mIdx => {
+          const m = MONTHS[mIdx];
+          const isSem2 = m.sem === 2;
+          const isSemStart = mIdx === 4 && state.viewMode === 'all';
+          const semHeaderClass = isSem2
+            ? 'bg-sage-100/80 text-sage-700'
+            : 'bg-slate-50 text-slate-600';
+          const semWeekBg = isSem2
+            ? 'bg-sage-50/70 text-sage-600 hover:bg-rose-100 hover:text-rose-700'
+            : 'bg-white text-slate-400 hover:bg-rose-100 hover:text-rose-700';
+          const dividerClass = isSemStart ? 'border-l-2 border-l-sage-300' : '';
+
+          monthHeaders += `<th colspan="4" class="border border-slate-200 ${dividerClass} text-center text-[10px] font-bold py-1.5 tracking-wide ${semHeaderClass}">${m.label}</th>`;
+          for (let w = 0; w < 4; w++) {
+            const weekIdx = mIdx * 4 + w;
+            const isVacCol = state.globalVacations[weekIdx];
+            const wDivider = (w === 0 && isSemStart) ? 'border-l-2 border-l-sage-300' : '';
+            const colBtnStyle = isVacCol
+              ? 'bg-rose-200/80 text-rose-800 font-bold'
+              : semWeekBg;
+
+            weekHeaders += `
+              <th onclick="toggleWeekColumnVacation(${weekIdx})"
+                  title="Clic para marcar o desmarcar toda la semana como Vacaciones"
+                  class="border border-slate-200 ${wDivider} text-center text-[10px] font-medium py-1 cursor-pointer select-none transition ${colBtnStyle}">
+                ${w + 1}
+              </th>
+            `;
+          }
+        });
+
+        const totalWeeksVisible = visibleMonths.length * 4;
+        const weekColWidth = (52 / totalWeeksVisible).toFixed(3);
+        const weekColsHtml = Array(totalWeeksVisible).fill(`<col style="width: ${weekColWidth}%;">`).join('');
+
+        table.innerHTML = `
+          <colgroup>
+            <col style="width: 15%;">
+            <col style="width: 7%;">
+            <col style="width: 8%;">
+            <col style="width: 7%;">
+            <col style="width: 9%;">
+            ${weekColsHtml}
+            <col class="no-print" style="width: 2%;">
+          </colgroup>
+          <thead>
+            <tr class="bg-slate-50 text-[10px] font-semibold text-slate-600">
+              <th rowspan="2" class="border border-slate-200 px-1.5 py-1.5">OA / Eje</th>
+              <th rowspan="2" class="border border-slate-200 px-1.5 py-1.5">Habilidades</th>
+              <th rowspan="2" class="border border-slate-200 px-1.5 py-1.5">Contenidos</th>
+              <th rowspan="2" class="border border-slate-200 px-1.5 py-1.5">Actitudes</th>
+              <th rowspan="2" class="border border-slate-200 px-1.5 py-1.5">Indicadores</th>
+              ${monthHeaders}
+              <th rowspan="2" class="no-print border border-slate-200 px-0.5 py-1.5 text-center"></th>
+            </tr>
+            <tr>
+              ${weekHeaders}
+            </tr>
+          </thead>
+          <tbody></tbody>
+        `;
+
+        const tbody = table.querySelector('tbody');
+
+        if (unit.rows.length === 0) {
+          const totalCols = 5 + totalWeeksVisible + 1;
+          const emptyTr = document.createElement('tr');
+          emptyTr.innerHTML = `
+            <td colspan="${totalCols}" class="py-5 text-center text-xs text-slate-400 bg-slate-50/30">
+              Esta unidad aún no tiene objetivos. Usa <strong>"Desde Banco"</strong> o <strong>"+ OA vacío"</strong> para comenzar.
+            </td>
+          `;
+          tbody.appendChild(emptyTr);
+        } else {
+          unit.rows.forEach((row) => {
+            const isBasal = (row.type || 'Basal') === 'Basal';
+            const rowLeftBorder = isBasal ? 'border-l-4 border-l-sage-400' : 'border-l-4 border-l-slate-300';
+            const typeBadgeClass = isBasal
+              ? 'bg-sage-500 text-white border-sage-500'
+              : 'bg-slate-100 text-slate-600 border-slate-300';
+
+            const tr = document.createElement('tr');
+            tr.className = 'align-top hover:bg-slate-50/40 transition-colors';
+
+            let weekCellsHtml = '';
+            visibleMonths.forEach(mIdx => {
+              const isSemStart = mIdx === 4 && state.viewMode === 'all';
+              for (let w = 0; w < 4; w++) {
+                const weekIdx = mIdx * 4 + w;
+                const val = row.weeks[weekIdx] || 0;
+                const cellDivider = (w === 0 && isSemStart) ? 'border-l-2 border-l-sage-300' : '';
+                const isSelected = selectedCell &&
+                  selectedCell.unitId === unit.id &&
+                  selectedCell.rowId === row.id &&
+                  selectedCell.weekIdx === weekIdx;
+                let cellClass = `gantt-cell border border-slate-200 ${cellDivider} p-0${isSelected ? ' is-selected' : ''}`;
+
+                if (val === 1) {
+                  cellClass += ' state-class';
+                } else if (val === 2) {
+                  cellClass += ' state-eval';
+                } else if (val === 3) {
+                  cellClass += ' state-vacation';
+                }
+
+                weekCellsHtml += `
+                  <td onclick="cycleWeekCell('${unit.id}', '${row.id}', ${weekIdx})"
+                      class="${cellClass}"
+                      title="${MONTHS[mIdx].label} · Semana ${w + 1} (clic para alternar · tecla Borrar para limpiar)">
+                  </td>
+                `;
+              }
+            });
+
+            tr.innerHTML = `
+              <td class="border border-slate-200 ${rowLeftBorder} p-1.5">
+                <div class="flex flex-wrap items-center gap-1 mb-1">
+                  <input type="text" value="${escapeHtml(row.code)}"
+                    onchange="updateRowField('${unit.id}', '${row.id}', 'code', this.value)"
+                    placeholder="OA 01"
+                    class="w-12 text-[11px] font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded px-1 py-0.5 focus:outline-none focus:border-sage-400" />
+                  <select onchange="updateRowField('${unit.id}', '${row.id}', 'type', this.value)"
+                    class="text-[10px] font-semibold border rounded-full px-1.5 py-0.5 ${typeBadgeClass} focus:outline-none cursor-pointer">
+                    <option value="Basal" ${isBasal ? 'selected' : ''}>Basal</option>
+                    <option value="Complementario" ${!isBasal ? 'selected' : ''}>Complementario</option>
+                  </select>
+                </div>
+                ${row.eje ? `<div class="text-[9px] font-semibold uppercase tracking-wide text-sage-700 mb-0.5 truncate" title="${escapeHtml(row.eje)}">${escapeHtml(row.eje)}</div>` : ''}
+                <textarea oninput="autoResizeTextarea(this)" onchange="updateRowField('${unit.id}', '${row.id}', 'description', this.value)"
+                  placeholder="Descripción del OA..." class="cell-textarea">${escapeHtml(row.description)}</textarea>
+              </td>
+              <td class="border border-slate-200 p-1">
+                <textarea oninput="autoResizeTextarea(this)" onchange="updateRowField('${unit.id}', '${row.id}', 'skills', this.value)"
+                  placeholder="Habilidades..." class="cell-textarea">${escapeHtml(row.skills)}</textarea>
+              </td>
+              <td class="border border-slate-200 p-1">
+                <textarea oninput="autoResizeTextarea(this)" onchange="updateRowField('${unit.id}', '${row.id}', 'contents', this.value)"
+                  placeholder="Contenidos..." class="cell-textarea">${escapeHtml(row.contents)}</textarea>
+              </td>
+              <td class="border border-slate-200 p-1">
+                <textarea oninput="autoResizeTextarea(this)" onchange="updateRowField('${unit.id}', '${row.id}', 'attitudes', this.value)"
+                  placeholder="Actitudes..." class="cell-textarea">${escapeHtml(row.attitudes)}</textarea>
+              </td>
+              <td class="border border-slate-200 p-1">
+                <textarea oninput="autoResizeTextarea(this)" onchange="updateRowField('${unit.id}', '${row.id}', 'indicators', this.value)"
+                  placeholder="Indicadores..." class="cell-textarea">${escapeHtml(row.indicators)}</textarea>
+              </td>
+              ${weekCellsHtml}
+              <td class="no-print border border-slate-200 text-center align-middle p-0">
+                <button onclick="deleteRow('${unit.id}', '${row.id}')" title="Eliminar fila" class="text-slate-300 hover:text-rose-500 text-xs p-0.5 transition">
+                  ✕
+                </button>
+              </td>
+            `;
+
+            tbody.appendChild(tr);
+          });
+        }
+
+        block.appendChild(table);
+        container.appendChild(block);
+      });
+
+      autoResizeAllTextareas();
+      updateStats();
+    }
+
+    function autoResizeTextarea(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = el.scrollHeight + 'px';
+    }
+
+    function autoResizeAllTextareas() {
+      document.querySelectorAll('.cell-textarea').forEach(autoResizeTextarea);
+    }
+
+    function updateStats() {
+      let totalOas = 0;
+      let totalBasal = 0;
+      let totalComp = 0;
+      const activeWeekSet = new Set();
+
+      state.units.forEach(u => {
+        u.rows.forEach(r => {
+          totalOas++;
+          if ((r.type || 'Basal') === 'Basal') {
+            totalBasal++;
+          } else {
+            totalComp++;
+          }
+          (r.weeks || []).forEach((val, idx) => {
+            if (val === 1 || val === 2) {
+              activeWeekSet.add(idx);
+            }
+          });
+        });
+      });
+
+      document.getElementById('statUnits').textContent = state.units.length;
+      document.getElementById('statOas').textContent = totalOas;
+      document.getElementById('statBasal').textContent = totalBasal;
+      document.getElementById('statComp').textContent = totalComp;
+      document.getElementById('statWeeks').textContent = activeWeekSet.size;
+    }
+
+    // =========================================================
+    // GESTIÓN DE UNIDADES, FILAS Y CELDAS DEL CRONOGRAMA
+    // =========================================================
+    function addUnit() {
+      const nextNum = state.units.length + 1;
+      state.units.push(createUnit(nextNum, `Unidad ${nextNum}`, nextNum - 1));
+      saveState();
+      renderOaBank();
+      renderUnits();
+      showToast(`Unidad ${nextNum} agregada`);
+    }
+
+    function deleteUnit(unitId) {
+      if (state.units.length <= 1) return;
+      state.units = state.units.filter(u => u.id !== unitId);
+      saveState();
+      renderOaBank();
+      renderUnits();
+      showToast('Unidad eliminada');
+    }
+
+    function updateUnitTitle(unitId, value) {
+      const unit = state.units.find(u => u.id === unitId);
+      if (unit) {
+        unit.title = value;
+        saveState();
+        renderOaBank();
+      }
+    }
+
+    function addEmptyRow(unitId) {
+      const unit = state.units.find(u => u.id === unitId);
+      if (!unit) return;
+      unit.rows.push(createRow());
+      saveState();
+      renderUnits();
+    }
+
+    function deleteRow(unitId, rowId) {
+      const unit = state.units.find(u => u.id === unitId);
+      if (!unit) return;
+      unit.rows = unit.rows.filter(r => r.id !== rowId);
+      if (selectedCell && selectedCell.rowId === rowId) {
+        selectedCell = null;
+      }
+      saveState();
+      renderUnits();
+    }
+
+    function updateRowField(unitId, rowId, field, value) {
+      const unit = state.units.find(u => u.id === unitId);
+      if (!unit) return;
+      const row = unit.rows.find(r => r.id === rowId);
+      if (!row) return;
+      row[field] = value;
+      saveState();
+      if (field === 'type') {
+        renderUnits();
+      }
+    }
+
+    // Clic en casilla semanal: 0 (Vacío) -> 1 (Clase) -> 2 (Evaluación) -> 3 (Vacaciones) -> 0
+    function cycleWeekCell(unitId, rowId, weekIdx) {
+      const unit = state.units.find(u => u.id === unitId);
+      if (!unit) return;
+      const row = unit.rows.find(r => r.id === rowId);
+      if (!row) return;
+
+      selectedCell = { unitId, rowId, weekIdx };
+      selectedWeekCol = null;
+      row.weeks[weekIdx] = ((row.weeks[weekIdx] || 0) + 1) % 4;
+      saveState();
+      renderUnits();
+    }
+
+    // Clic en número de semana en encabezado: marca/desmarca toda la columna como vacaciones
+    function toggleWeekColumnVacation(weekIdx) {
+      selectedWeekCol = weekIdx;
+      selectedCell = null;
+      const newVal = !state.globalVacations[weekIdx];
+      state.globalVacations[weekIdx] = newVal;
+
+      state.units.forEach(u => {
+        u.rows.forEach(r => {
+          r.weeks[weekIdx] = newVal ? 3 : 0;
+        });
+      });
+
+      saveState();
+      renderUnits();
+      showToast(newVal ? 'Semana marcada como vacaciones' : 'Vacaciones quitadas de la semana');
+    }
+
+    // Borrar barra seleccionada con la tecla habitual de borrar (Backspace / Delete)
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Backspace' && e.key !== 'Delete') return;
+
+      const active = document.activeElement;
+      if (active && (
+        active.tagName === 'INPUT' ||
+        active.tagName === 'TEXTAREA' ||
+        active.tagName === 'SELECT' ||
+        active.isContentEditable
+      )) {
+        return;
+      }
+
+      if (selectedCell) {
+        const unit = state.units.find(u => u.id === selectedCell.unitId);
+        const row = unit ? unit.rows.find(r => r.id === selectedCell.rowId) : null;
+        if (row) {
+          e.preventDefault();
+          if ((row.weeks[selectedCell.weekIdx] || 0) !== 0) {
+            row.weeks[selectedCell.weekIdx] = 0;
+            saveState();
+            renderUnits();
+          }
+        }
+      } else if (selectedWeekCol !== null) {
+        e.preventDefault();
+        state.globalVacations[selectedWeekCol] = false;
+        state.units.forEach(u => {
+          u.rows.forEach(r => {
+            r.weeks[selectedWeekCol] = 0;
+          });
+        });
+        saveState();
+        renderUnits();
+      }
+    });
+
+    // Quitar selección visual al hacer clic fuera de las casillas del calendario
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.gantt-cell') && !e.target.closest('th[onclick*="toggleWeekColumnVacation"]')) {
+        if (selectedCell || selectedWeekCol !== null) {
+          selectedCell = null;
+          selectedWeekCol = null;
+          document.querySelectorAll('.gantt-cell.is-selected').forEach(el => el.classList.remove('is-selected'));
+        }
+      }
+    });
+
+    function scrollToOaBank() {
+      if (state.bankCollapsed) {
+        state.bankCollapsed = false;
+        saveState();
+        renderOaBank();
+      }
+      const bankEl = document.getElementById('oaBankSection');
+      if (bankEl) {
+        bankEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    // =========================================================
+    // MODALES, RESPALDO JSON E IMPORTADOR DE OA
+    // =========================================================
+    function openModal(id) {
+      if (id === 'jsonModal') {
+        document.getElementById('jsonPreviewArea').value = JSON.stringify(state, null, 2);
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function downloadPlanJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const sub = (state.meta.subject || 'Planificacion').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_');
+      const grd = (state.meta.grade || 'Anual').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_');
+      a.href = url;
+      a.download = `${grd}_${sub}_${state.meta.year || '2026'}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function handlePlanJsonUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('jsonPreviewArea').value = ev.target.result;
+      };
+      reader.readAsText(file);
+    }
+
+    function applyPlanJson() {
+      try {
+        const raw = document.getElementById('jsonPreviewArea').value.trim();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.meta || !Array.isArray(parsed.units) || parsed.units.length === 0) {
+          throw new Error('Formato inválido');
+        }
+        state = {
+          meta: parsed.meta,
+          viewMode: parsed.viewMode || 'all',
+          bankCollapsed: Boolean(parsed.bankCollapsed),
+          globalVacations: Array.isArray(parsed.globalVacations) && parsed.globalVacations.length === 40
+            ? parsed.globalVacations
+            : Array(40).fill(false),
+          units: parsed.units
+        };
+        selectedCell = null;
+        selectedWeekCol = null;
+        saveState();
+        syncInputs();
+        updateViewButtons();
+        renderOaBank();
+        renderUnits();
+        closeModal('jsonModal');
+        showToast('Planificación restaurada desde JSON');
+      } catch (err) {
+        showToast('Error: El JSON ingresado no es válido');
+      }
+    }
+
+    function downloadOaTemplate() {
+      const template = [
+        {
+          asignatura: state.meta.subject || 'Música',
+          eje: 'Interpretar y crear',
+          ciclos: [state.meta.grade || '8° Básico'],
+          codigo: 'OA 03',
+          tipo: 'Basal',
+          descripcion: 'Cantar y tocar repertorio diverso, desarrollando habilidades tales como precisión rítmica y melódica...',
+          habilidades: 'Cantar, tocar',
+          contenidos: 'Interpretación vocal e instrumental',
+          actitudes: 'Respeto, colaboración, coordinación',
+          indicadores: 'Aporta musicalmente a su curso con precisión rítmica.'
+        }
+      ];
+      const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'plantilla_oas_curriculumnacional.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function handleOaFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('oaImportTextarea').value = ev.target.result;
+      };
+      reader.readAsText(file);
+    }
+
+    function importCustomOas() {
+      try {
+        const raw = document.getElementById('oaImportTextarea').value.trim();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          throw new Error('Debe ser un arreglo JSON con al menos 1 OA');
+        }
+        customOas = [...parsed, ...customOas];
+        saveCustomOas();
+        renderOaBank();
+        closeModal('oaImportModal');
+        showToast(`Se importaron ${parsed.length} OA correctamente`);
+      } catch (err) {
+        showToast('Error: Revisa la estructura del JSON');
+      }
+    }
+
+    function confirmClearAll() {
+      state = {
+        meta: {
+          year: '',
+          school: '',
+          teacher: '',
+          subject: '',
+          grade: '',
+          hours: ''
+        },
+        viewMode: 'all',
+        bankCollapsed: false,
+        globalVacations: Array(40).fill(false),
+        units: [createUnit(1, 'Unidad 1', 0)]
+      };
+      selectedCell = null;
+      selectedWeekCol = null;
+      saveState();
+      syncInputs();
+      updateViewButtons();
+      renderOaBank();
+      renderUnits();
+      closeModal('clearModal');
+      showToast('Planificación reiniciada en blanco');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================
+    // INICIALIZACIÓN
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        loadState();
+        syncInputs();
+        updateViewButtons();
+        renderOaBank();
+        renderUnits();
+      } catch (err) {
+        console.error('Error al inicializar el planificador:', err);
+      }
+    });
+  </script>
+</body>
+</html>
