@@ -437,6 +437,18 @@
             <span>+</span> Agregar Unidad
           </button>
         </div>
+
+        <!-- Orientaciones y recomendaciones para el curso -->
+        <div class="unit-block bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+          <div class="px-3.5 py-2.5 border-b border-sage-200/70 bg-sage-50">
+            <h2 class="font-bold text-xs sm:text-sm text-sage-700">Orientaciones y recomendaciones para trabajar con el curso</h2>
+          </div>
+          <div class="p-3">
+            <textarea id="courseOrientations" rows="5" oninput="updateOrientations(this.value)"
+              placeholder="Escribe aquí las orientaciones o recomendaciones..." class="no-print clean-input"></textarea>
+            <div id="courseOrientationsPrint" class="hidden print:block whitespace-pre-wrap break-words"></div>
+          </div>
+        </div>
       </section>
 
     </main>
@@ -2079,7 +2091,8 @@
               globalVacations: Array.isArray(parsed.globalVacations) && parsed.globalVacations.length === 40
                 ? parsed.globalVacations
                 : Array(40).fill(false),
-              units: parsed.units
+              units: parsed.units,
+              orientations: parsed.orientations || ''
             };
           }
         }
@@ -2111,10 +2124,18 @@
       document.getElementById('metaSubject').value = state.meta.subject || '';
       document.getElementById('metaGrade').value = state.meta.grade || '';
       document.getElementById('metaHours').value = state.meta.hours || '';
+      document.getElementById('courseOrientations').value = state.orientations || '';
+      document.getElementById('courseOrientationsPrint').textContent = state.orientations || '';
     }
 
     function updateMeta(field, value) {
       state.meta[field] = value;
+      saveState();
+    }
+
+    function updateOrientations(value) {
+      state.orientations = value;
+      document.getElementById('courseOrientationsPrint').textContent = value;
       saveState();
     }
 
@@ -2150,6 +2171,7 @@
     // =========================================================
     function hasPlannerContent() {
       if (state.units.length > 1) return true;
+      if (state.orientations) return true;
       if (Array.isArray(state.globalVacations) && state.globalVacations.some(Boolean)) return true;
       for (const u of state.units) {
         if (u.rows && u.rows.length > 0) return true;
@@ -2202,6 +2224,7 @@
       state.units = [createUnit(1, 'Unidad 1', 0)];
       selectedGanttTarget = null;
       pendingContextChange = null;
+      state.orientations = '';
 
       syncInputs();
       saveState();
